@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BadgeCheck, Truck, Wrench } from "lucide-react";
-import VoltCraftLogo from "@/components/VoltCraftLogo";
+import VoltCraftLogo from "@/shared/ui/VoltCraftLogo";
 
 interface AuthShellProps {
   title: string;
