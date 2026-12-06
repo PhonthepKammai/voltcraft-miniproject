@@ -3,7 +3,7 @@ interface GoogleButtonProps {
 }
 
 /** Starts Google sign-in, returning to ?next= (or the shop) afterwards. */
-export default function GoogleButton({ label }: GoogleButtonProps) {
+export function GoogleButton({ label }: GoogleButtonProps) {
   const next = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("next");
   const href = `/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 

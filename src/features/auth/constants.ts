@@ -6,7 +6,7 @@ export const INPUT_CLASS =
 
 export const LABEL_CLASS = "mb-1.5 block text-sm text-slate-600";
 
-import type { AuthView } from "./types";
+import type { AuthView } from "../../app/(auth)/types";
 
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured: "ยังไม่ได้ตั้งค่าการเข้าสู่ระบบด้วย Google",

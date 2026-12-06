@@ -6,7 +6,7 @@ import {
   getRedirectUri,
   GOOGLE_OAUTH_COOKIE,
   safeNextPath,
-} from "@/lib/google";
+} from "@/server/auth/google";
 
 export const dynamic = "force-dynamic";
 

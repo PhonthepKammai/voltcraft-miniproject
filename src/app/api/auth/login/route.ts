@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { loginSchema } from "@/lib/validations/auth.schema";
-import { signAuthToken, AUTH_COOKIE_NAME } from "@/lib/auth"; // ปรับตามไฟล์จัดการ JWT ของคุณ
+import { loginSchema } from "@/server/auth/schema";
+import { signAuthToken, AUTH_COOKIE_NAME } from "@/server/auth/auth"; // ปรับตามไฟล์จัดการ JWT ของคุณ
 import { AuthServiceError, LoginUser } from "@/server/services/auth.service";
 
 export async function POST(request: Request) {

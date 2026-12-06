@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { registerSchema, type RegisterInput } from "@/lib/validations/auth.schema";
+import { registerSchema, type RegisterInput } from "@/server/auth/schema";
+import { authApi } from "../api/auth.api";
+import { useRouter } from "next/navigation";
 
 const INITIAL_VALUES: RegisterInput = {
   name: "",
@@ -12,11 +14,20 @@ const INITIAL_VALUES: RegisterInput = {
 
 type FieldErrors = Partial<Record<keyof RegisterInput, string>>;
 
-export function useRegisterForm(onSuccess?: () => void) {
+interface UseRegisterFormOptions {
+  redirectTo?: string;
+  onSuccess?: () => void;
+}
+
+export function useRegisterForm(options?: UseRegisterFormOptions | (() => void)) {
+  const router = useRouter();
   const [values, setValues] = useState<RegisterInput>(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const normalizedOptions =
+    typeof options === "function" ? { onSuccess: options } : options;
 
   const setField = <K extends keyof RegisterInput>(field: K, value: RegisterInput[K]) => {
     setFormError(null);
@@ -45,26 +56,20 @@ export function useRegisterForm(onSuccess?: () => void) {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: parsed.data.name,
-          email: parsed.data.email,
-          password: parsed.data.password,
-        }),
+      await authApi.register({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        password: parsed.data.password,
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setFormError(data.error || "สมัครสมาชิกไม่สำเร็จ");
-        return;
-      }
-
       setValues(INITIAL_VALUES);
-      onSuccess?.();
-    } catch {
-      setFormError("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง");
+      normalizedOptions?.onSuccess?.();
+      router.replace(normalizedOptions?.redirectTo ?? "/");
+      router.refresh();
+    } catch(err) {
+      setFormError(
+        err instanceof Error ? err.message : "สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+      );
     } finally {
       setIsSubmitting(false);
     }

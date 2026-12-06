@@ -3,7 +3,7 @@ import { connectDB } from "@/server/db/connect";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { User } from "@/server/models";
-import { buildEmailAvatarDataUrl } from "@/server/models/helpers";
+import { buildEmailAvatarDataUrl } from "@/server/models/media";
 
 export const AUTH_COOKIE_NAME = "voltcraft_auth";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;

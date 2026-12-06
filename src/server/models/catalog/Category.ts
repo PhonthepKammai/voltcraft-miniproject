@@ -1,5 +1,6 @@
 import { Schema } from "mongoose";
-import { applyAutoSlug, applyCleanRedDefaultMedia, opts, registerModel } from "../helpers";
+import { applyAutoSlug, opts, registerModel } from "../helpers";
+import { applyCleanRedDefaultMedia } from "../media";
 
 const CategorySchema = new Schema(
   {

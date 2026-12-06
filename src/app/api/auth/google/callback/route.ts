@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { connectDB } from "@/server/db/connect";
 import { User } from "@/server/models";
-import { signAuthToken, setSessionCookie } from "@/lib/auth";
+import { signAuthToken, setSessionCookie } from "@/server/auth/auth";
 import { 
   exchangeCodeForProfile,
   getGoogleConfig,
   getRedirectUri,
   GOOGLE_OAUTH_COOKIE,
   safeNextPath,
- } from "@/lib/google";
+ } from "@/server/auth/google";
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,7 @@
 // models/catalog/Brand.ts
 import { Schema } from "mongoose";
-import { applyAutoSlug, applyCleanRedDefaultMedia, opts, registerModel, toSlug } from "../helpers";
+import { applyAutoSlug, opts, registerModel, toSlug } from "../helpers";
+import { applyCleanRedDefaultMedia } from "../media";
 
 const BrandSchema = new Schema(
   {

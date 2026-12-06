@@ -3,15 +3,11 @@
 import { useState } from "react";
 import { INPUT_CLASS } from "../constants";
 import { useRegisterForm } from "../hooks/useRegisterForm";
-import GoogleButton from "./GoogleButton";
 import PasswordToggle from "./ui/PasswordToggle";
+import Link from "next/link";
+import { GoogleButton } from "./GoogleButton";
 
-interface RegisterViewProps {
-  onSuccess?: () => void;
-  switchView: () => void;
-}
-
-export default function RegisterView({ onSuccess, switchView }: RegisterViewProps) {
+export function RegisterForm() {
   const {
     values,
     fieldErrors,
@@ -19,7 +15,7 @@ export default function RegisterView({ onSuccess, switchView }: RegisterViewProp
     isSubmitting,
     setField,
     handleSubmit,
-  } = useRegisterForm(onSuccess)
+  } = useRegisterForm({ redirectTo: "/" })
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -147,13 +143,11 @@ export default function RegisterView({ onSuccess, switchView }: RegisterViewProp
 
       <p className="mt-6 text-center text-sm text-slate-400">
         มีบัญชีแล้วใช่หรือไม่?{" "}
-        <button
-          type="button"
-          onClick={() => switchView()}
-          className="font-medium text-brand hover:underline"
+        <Link
+          href="/login" className="font-medium text-brand hover:underline"
         >
           เข้าสู่ระบบ
-        </button>
+        </Link>
       </p>
     </section>
   );

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registerApiSchema } from "@/lib/validations/auth.schema";
+import { registerApiSchema } from "@/server/auth/schema";
 import { AuthServiceError, registerUser } from "@/server/services/auth.service";
 
 export async function POST(request: Request) {

@@ -2,18 +2,13 @@
 
 import { useState } from "react";
 import { INPUT_CLASS } from "../constants";
-import GoogleButton from "./GoogleButton";
 import PasswordToggle from "./ui/PasswordToggle";
 import { useLoginForm } from "../hooks/useLoginForm";
 import { useToast } from "@/shared/ui/ToastProvider";
+import Link from "next/link";
+import { GoogleButton } from "./GoogleButton";
 
-interface RegisterViewProps {
-  onSuccess?: () => void;
-  switchView: () => void;
-}
-
-
-export default function LoginView({ onSuccess, switchView }: RegisterViewProps) {
+export function LoginForm() {
   const {
     values,
     fieldErrors,
@@ -21,7 +16,7 @@ export default function LoginView({ onSuccess, switchView }: RegisterViewProps) 
     isSubmitting,
     setField,
     handleSubmit,
-  } = useLoginForm(onSuccess)
+  } = useLoginForm({ redirectTo: "/" })
 
   const toast = useToast();
   const [showPassword, setShowPassword] = useState(false);
@@ -106,9 +101,9 @@ export default function LoginView({ onSuccess, switchView }: RegisterViewProps) 
 
       <p className="mt-8 text-center text-sm text-slate-400">
         เพิ่งเคยเข้ามาใน VoltCraft ใช่หรือไม่?{" "}
-        <button type="button" onClick={() => switchView()} className="font-medium text-brand hover:underline">
+        <Link href="/register" className="font-medium text-brand hover:underline">
           สมัครใหม่
-        </button>
+        </Link>
       </p>
     </section>
   );

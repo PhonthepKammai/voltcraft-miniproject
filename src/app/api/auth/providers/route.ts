@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getGoogleConfig } from "@/lib/google";
+import { getGoogleConfig } from "@/server/auth/google";
 
 export const dynamic = "force-dynamic";
 

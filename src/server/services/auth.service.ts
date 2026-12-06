@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/server/db/connect";
 import { User } from "@/server/models";
-import type { LoginApiInput, RegisterApiInput } from "@/lib/validations/auth.schema";
+import type { LoginApiInput, RegisterApiInput } from "@/server/auth/schema";
 
 export type RegisteredUser = {
   id: string;

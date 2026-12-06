@@ -7,6 +7,7 @@ export const ROLES = [
     "driver"
 ] as const;
 
+
 export const AddressSchema = new Schema(
   {
     label: String,
