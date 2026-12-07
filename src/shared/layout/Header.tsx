@@ -89,7 +89,7 @@ export default function Header() {
                   
                   {user.roles.includes("admin") && (
                     <Link 
-                      href="/admin" 
+                      href="/dashboard" 
                       onClick={() => setMenuOpen(false)}
                       className="block px-4 py-2.5 hover:bg-slate-50 hover:text-brand"
                     >

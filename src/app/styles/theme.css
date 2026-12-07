@@ -1,0 +1,116 @@
+/* ============ Design tokens: ธีมขาว-แดง ============ */
+@theme inline {
+  /* brand = สีแดงของ Tailwind  อยากเปลี่ยนโทนทั้งเว็บ (เช่น rose) แก้ตรงนี้ที่เดียว */
+  --color-brand-50:  var(--color-red-50);
+  --color-brand-100: var(--color-red-100);
+  --color-brand-200: var(--color-red-200);
+  --color-brand-300: var(--color-red-300);
+  --color-brand-400: var(--color-red-400);
+  --color-brand-500: var(--color-red-500);
+  --color-brand-600: var(--color-red-600);
+  --color-brand-700: var(--color-red-700);
+  --color-brand-800: var(--color-red-800);
+  --color-brand-900: var(--color-red-900);
+  --color-brand-950: var(--color-red-950);
+
+  /* พื้นผิวและตัวอักษร */
+  --color-canvas: var(--color-slate-50);      /* พื้นหลังหน้า */
+  --color-surface: white;                     /* การ์ด, dialog, sidebar */
+  --color-ink: var(--color-slate-900);        /* ข้อความหลัก */
+  --color-ink-muted: var(--color-slate-500);  /* ข้อความรอง */
+  --color-line: var(--color-slate-200);       /* เส้นขอบ */
+
+  --shadow-brand: 0 8px 24px -8px color-mix(in oklab, var(--color-red-600) 55%, transparent);
+
+  --font-sans: var(--font-noto-thai), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ============ Base ============ */
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-brand-600); /* checkbox, radio, range */
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* ============ Primitives (ใช้ซ้ำทั้งเว็บ) ============ */
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: --spacing(2);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-brand-600);
+  padding: --spacing(2.5) --spacing(4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: white;
+  box-shadow: var(--shadow-brand);
+  transition: background-color 0.2s, scale 0.15s, box-shadow 0.2s;
+
+  &:hover { background-color: var(--color-brand-700); }
+  &:active { scale: 0.97; }
+  &:disabled { opacity: 0.6; pointer-events: none; }
+}
+
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: --spacing(2);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-brand-200);
+  background-color: var(--color-surface);
+  padding: --spacing(2.5) --spacing(4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brand-600);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, scale 0.15s;
+
+  &:hover {
+    border-color: var(--color-brand-600);
+    background-color: var(--color-brand-600);
+    color: white;
+  }
+  &:active { scale: 0.97; }
+  &:disabled { opacity: 0.6; pointer-events: none; }
+}
+
+@utility card {
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+@utility field {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface);
+  padding: --spacing(2.5) --spacing(3);
+  font-size: var(--text-sm);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &::placeholder { color: var(--color-slate-400); }
+  &:hover { border-color: var(--color-brand-300); }
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brand-500) 18%, transparent);
+  }
+}
