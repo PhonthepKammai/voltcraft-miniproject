@@ -1,40 +1,159 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
-import { Search, ShoppingCart, Heart, ChevronDown, Truck, Wrench } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useRef, useEffect, Suspense } from "react";
+import {
+  Search,
+  ShoppingCart,
+  Heart,
+  ChevronDown,
+  Truck,
+  Wrench,
+  ShieldCheck,
+  Package,
+  LayoutDashboard,
+  UserCheck,
+  LogOut,
+  X,
+  User,
+  Flame,
+  Ticket,
+} from "lucide-react";
 import VoltCraftLogo from "@/shared/ui/VoltCraftLogo";
 import { useCurrentUser, useLogout } from "@/features/auth";
 
-const QUICK_SEARCHES = ["แอร์", "ตู้เย็น", "หม้อทอดไร้น้ำมัน", "หุ่นยนต์ดูดฝุ่น", "เครื่องฟอกอากาศ", "เครื่องซักผ้า"];
+interface HeaderProps {
+  wishlistCount?: number;
+  totalCartItems?: number;
+}
 
-export default function Header() {
+function HeaderSearchForm({ isMobile = false }: { isMobile?: boolean }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentQuery = searchParams.get("q") ?? "";
+
+  const [searchQuery, setSearchQuery] = useState(currentQuery);
+
+  // ซิงก์คำค้นหาเมื่อ URL เปลี่ยน (เช่น กดเลือกหมวดหมู่หรือล้างตัวกรองจากหน้าแรก)
+  useEffect(() => {
+    setSearchQuery(currentQuery);
+  }, [currentQuery]);
+
+  const handleSearch = (q: string) => {
+    const trimmed = q.trim();
+    router.push(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : "/");
+  };
+
+  if (isMobile) {
+    return (
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSearch(searchQuery);
+        }}
+        className="mt-2.5 flex items-center rounded-xl bg-white p-1 shadow-sm ring-2 ring-transparent focus-within:ring-brand/60 sm:hidden"
+      >
+        <Search className="ml-2.5 size-4 shrink-0 text-slate-400" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="ค้นหาเครื่องใช้ไฟฟ้า รุ่น หรือ SKU..."
+          aria-label="ค้นหาสินค้า"
+          className="min-w-0 flex-1 bg-transparent px-2.5 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              handleSearch("");
+            }}
+            aria-label="ล้างคำค้นหา"
+            className="mr-1 rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+        <button
+          type="submit"
+          className="h-8 shrink-0 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white active:bg-brand-dark"
+        >
+          ค้นหา
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSearch(searchQuery);
+      }}
+      className="flex items-center rounded-xl bg-white p-1 shadow-sm ring-2 ring-transparent transition-all focus-within:ring-brand/60"
+    >
+      <Search className="ml-3 size-4 shrink-0 text-slate-400" />
+      <input
+        type="search"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder="ค้นหาเครื่องใช้ไฟฟ้า ชื่อรุ่น หรือรหัส SKU..."
+        aria-label="ค้นหาสินค้า"
+        className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+      />
+      {searchQuery && (
+        <button
+          type="button"
+          onClick={() => {
+            setSearchQuery("");
+            handleSearch("");
+          }}
+          aria-label="ล้างคำค้นหา"
+          className="mr-1 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        >
+          <X className="size-4" />
+        </button>
+      )}
+      <button
+        type="submit"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        <Search className="size-3.5" />
+        <span>ค้นหา</span>
+      </button>
+    </form>
+  );
+}
+
+export default function Header({
+  wishlistCount = 0,
+  totalCartItems = 0,
+}: HeaderProps) {
   const { user, setUser, isLoading: isSessionLoading } = useCurrentUser();
-  
+
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const wishlistCount = 0; // เชื่อมต่อกับ Wishlist hook ภายหลัง
-  const totalCartItems = 0; // เชื่อมต่อกับ Cart hook ภายหลัง
-
-  // ปิด Dropdown อัตโนมัติเมื่อคลิกพื้นที่อื่นบนหน้าเว็บ
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
-
-  const handleSearch = (q: string) => {
-    const trimmed = q.trim();
-    router.push(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : "/");
-  };
 
   const { logout, isLoggingOut } = useLogout({
     redirectTo: "/",
@@ -43,158 +162,224 @@ export default function Header() {
     },
   });
 
+  const userInitial = user?.name?.trim().charAt(0).toUpperCase() || "V";
+
   return (
-    <header className="border-b-2 border-brand bg-ink text-white">
-      {/* Top bar */}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-1.5 text-[13px]">
-        <div className="hidden items-center gap-4 sm:flex">
-          <span className="flex items-center gap-1.5">
-            <Truck className="h-4 w-4" /> ส่งฟรีเมื่อซื้อครบ 1,500.-
-          </span>
-          <span className="h-3.5 w-px bg-white/40" />
-          <span className="flex items-center gap-1.5">
-            <Wrench className="h-4 w-4" /> บริการติดตั้งถึงบ้าน
-          </span>
-        </div>
-
-        <div className="ml-auto flex items-center gap-4">
-          <Link href="/wishlist" className="flex items-center gap-1 hover:text-white/80">
-            <Heart className="h-4 w-4" /> ที่ชอบ ({wishlistCount})
-          </Link>
-
-          {isSessionLoading ? (
-            <span className="h-4 w-24 animate-pulse rounded bg-white/30" />
-          ) : user ? (
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                className="flex items-center gap-1.5 hover:text-white/80"
-                aria-expanded={menuOpen}
-              >
-                <img src={user.avatar} alt={user.name} className="h-5 w-5 rounded-full object-cover" />
-                <span className="max-w-[140px] truncate">{user.name}</span>
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-
-              {menuOpen && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-sm bg-white py-1 text-sm text-slate-800 shadow-lg">
-                  <Link 
-                    href="/account/orders" 
-                    onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2.5 hover:bg-slate-50 hover:text-brand"
-                  >
-                    การซื้อของฉัน
-                  </Link>
-                  
-                  {user.roles.includes("admin") && (
-                    <Link 
-                      href="/dashboard" 
-                      onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2.5 hover:bg-slate-50 hover:text-brand"
-                    >
-                      จัดการสินค้า (แอดมิน)
-                    </Link>
-                  )}
-
-                  {user.roles.some((r) => r !== "customer") && (
-                    <Link 
-                      href="/staff" 
-                      onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2.5 hover:bg-slate-50 hover:text-brand"
-                    >
-                      ระบบพนักงาน
-                    </Link>
-                  )}
-
-                  <hr className="my-1 border-slate-100" />
-
-                  <button
-                    type="button"
-                    disabled={isLoggingOut}
-                    onClick={async () => {
-                      setMenuOpen(false);
-                      await logout();
-                    }}
-                    className="block w-full px-4 py-2.5 text-left text-red-600 hover:bg-slate-50 disabled:opacity-50"
-                  >
-                    {isLoggingOut ? "กำลังออก..." : "ออกจากระบบ"}
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <span className="flex items-center gap-2">
-              <Link href="/register" className="hover:text-white/80">สมัครใหม่</Link>
-              <span className="h-3.5 w-px bg-white/40" />
-              <Link href="/login" className="hover:text-white/80">เข้าสู่ระบบ</Link>
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white shadow-md">
+      {/* Top Bar: จุดเด่นบริการเครื่องใช้ไฟฟ้า + ทางลัดโปรโมชัน */}
+      <div className="border-b border-white/10 bg-black/25">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-1.5 text-[11px] text-white/80 sm:px-4 sm:text-xs">
+          <div className="flex items-center gap-3 overflow-x-auto whitespace-nowrap no-scrollbar sm:gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <Truck className="size-3.5 shrink-0 text-brand-400" />
+              <span>
+                ส่งฟรีเมื่อครบ <strong className="font-semibold text-white">1,500.-</strong>
+              </span>
             </span>
-          )}
+            <span className="h-3 w-px shrink-0 bg-white/15" />
+            <span className="inline-flex items-center gap-1.5">
+              <Wrench className="size-3.5 shrink-0 text-brand-400" />
+              <span>บริการติดตั้งโดยช่างผู้เชี่ยวชาญ</span>
+            </span>
+            <span className="hidden h-3 w-px shrink-0 bg-white/15 md:inline-block" />
+            <span className="hidden items-center gap-1.5 md:inline-flex">
+              <ShieldCheck className="size-3.5 shrink-0 text-brand-400" />
+              <span>รับประกันศูนย์แท้ 100%</span>
+            </span>
+          </div>
+
+          {/* เมนูลัดโปรโมชันบนหน้าแรก */}
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <Link
+              href="/#flash-sales"
+              className="inline-flex items-center gap-1 font-semibold text-brand-300 transition-colors hover:text-white"
+            >
+              <Flame className="size-3.5" />
+              <span>Flash Sale</span>
+            </Link>
+            <Link
+              href="/#coupons"
+              className="inline-flex items-center gap-1 font-medium text-white/85 transition-colors hover:text-white"
+            >
+              <Ticket className="size-3.5 text-brand-400" />
+              <span>เก็บคูปอง</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Logo, search, cart */}
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 pb-3 pt-2 sm:gap-8 sm:pb-4">
-        <Link href="/" aria-label="หน้าแรก" className="shrink-0">
-          <span className="hidden sm:inline"><VoltCraftLogo tone="light" /></span>
-          <span className="sm:hidden"><VoltCraftLogo tone="light" compact /></span>
-        </Link>
-
-        <div className="min-w-0 flex-1">
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSearch(searchQuery);
-            }}
-            className="flex items-center rounded-sm bg-white p-1 shadow-sm"
+      {/* Main Header */}
+      <div className="mx-auto max-w-6xl px-3 py-2.5 sm:px-4 sm:py-3.5">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-6">
+          <Link
+            href="/"
+            aria-label="หน้าแรก VoltCraft"
+            className="shrink-0 transition-opacity hover:opacity-90"
           >
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาสินค้า เช่น แอร์ ตู้เย็น หม้อทอด"
-              aria-label="ค้นหาสินค้า"
-              className="min-w-0 flex-1 px-3 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
-            />
-            <button
-              type="submit"
-              aria-label="ค้นหา"
-              className="flex h-9 w-12 shrink-0 items-center justify-center rounded-sm bg-brand hover:bg-brand-dark transition-colors sm:w-16"
-            >
-              <Search className="h-4 w-4 text-white" />
-            </button>
-          </form>
+            <span className="hidden sm:inline">
+              <VoltCraftLogo tone="light" />
+            </span>
+            <span className="sm:hidden">
+              <VoltCraftLogo tone="light" compact />
+            </span>
+          </Link>
 
-          <div className="mt-1.5 hidden gap-3 overflow-hidden text-xs text-white/90 sm:flex">
-            {QUICK_SEARCHES.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => {
-                  setSearchQuery(q);
-                  handleSearch(q);
-                }}
-                className="shrink-0 hover:text-white hover:underline"
+          {/* Search Bar (Desktop) */}
+          <div className="hidden min-w-0 flex-1 sm:block">
+            <Suspense
+              fallback={
+                <div className="h-11 w-full rounded-xl bg-white/95" />
+              }
+            >
+              <HeaderSearchForm />
+            </Suspense>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <Link
+              href="/wishlist"
+              aria-label={`รายการโปรด ${wishlistCount} รายการ`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/90 transition-colors hover:border-white/25 hover:bg-white/10 sm:w-auto sm:gap-2 sm:px-3"
+            >
+              <Heart className="size-4.5 text-brand-400" />
+              <span className="hidden text-xs font-medium lg:inline">ที่ชอบ</span>
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-ink">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/cart"
+              aria-label={`ตะกร้าสินค้า ${totalCartItems} ชิ้น`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:border-white/25 hover:bg-white/10 sm:w-auto sm:gap-2 sm:px-3.5"
+            >
+              <ShoppingCart className="size-4.5" />
+              <span className="hidden text-xs font-semibold md:inline">ตะกร้า</span>
+              {totalCartItems > 0 && (
+                <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-ink">
+                  {totalCartItems > 99 ? "99+" : totalCartItems}
+                </span>
+              )}
+            </Link>
+
+            {isSessionLoading ? (
+              <span className="h-10 w-10 animate-pulse rounded-xl bg-white/15 sm:w-28" />
+            ) : user ? (
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-expanded={menuOpen}
+                  aria-label="เมนูบัญชีผู้ใช้"
+                  className="flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-2 transition-colors hover:border-white/30 hover:bg-white/15 sm:px-3"
+                >
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="size-6 rounded-full object-cover ring-1 ring-white/30"
+                    />
+                  ) : (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white ring-1 ring-white/30">
+                      {userInitial}
+                    </span>
+                  )}
+                  <span className="hidden max-w-[110px] truncate text-xs font-medium sm:inline">
+                    {user.name}
+                  </span>
+                  <ChevronDown
+                    className={`size-3.5 text-white/70 transition-transform duration-200 ${
+                      menuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl ring-1 ring-black/5">
+                    <div className="border-b border-slate-100 px-3 py-2.5">
+                      <p className="truncate text-xs font-bold text-slate-900">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+
+                    <div className="py-1">
+                      <Link
+                        href="/account/orders"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand"
+                      >
+                        <Package className="size-4 text-slate-400" />
+                        <span>การซื้อของฉัน</span>
+                      </Link>
+
+                      {user.roles.includes("admin") && (
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand"
+                        >
+                          <LayoutDashboard className="size-4 text-slate-400" />
+                          <span>จัดการระบบ (แอดมิน)</span>
+                        </Link>
+                      )}
+
+                      {user.roles.some((r) => r !== "customer") && (
+                        <Link
+                          href="/staff"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand"
+                        >
+                          <UserCheck className="size-4 text-slate-400" />
+                          <span>ระบบพนักงาน</span>
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="border-t border-slate-100 pt-1">
+                      <button
+                        type="button"
+                        disabled={isLoggingOut}
+                        onClick={async () => {
+                          setMenuOpen(false);
+                          await logout();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+                      >
+                        <LogOut className="size-4" />
+                        <span>
+                          {isLoggingOut ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-brand-dark"
               >
-                {q}
-              </button>
-            ))}
+                <User className="size-4" />
+                <span>เข้าสู่ระบบ</span>
+              </Link>
+            )}
           </div>
         </div>
 
-        <Link
-          href="/cart"
-          aria-label={`รถเข็น ${totalCartItems} ชิ้น`}
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center hover:opacity-90 sm:mr-4"
+        {/* Search Bar (Mobile) */}
+        <Suspense
+          fallback={
+            <div className="mt-2.5 h-10 w-full rounded-xl bg-white/95 sm:hidden" />
+          }
         >
-          <ShoppingCart className="h-7 w-7" />
-          {totalCartItems > 0 && (
-            <span className="absolute -right-1 top-0 min-w-[22px] rounded-full border-2 border-brand bg-white px-1 text-center text-xs font-medium leading-[18px] text-brand">
-              {totalCartItems > 99 ? "99+" : totalCartItems}
-            </span>
-          )}
-        </Link>
+          <HeaderSearchForm isMobile />
+        </Suspense>
       </div>
     </header>
   );

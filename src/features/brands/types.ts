@@ -20,3 +20,11 @@ export interface BrandFormPayload {
   sortOrder: number;
   isActive: boolean;
 }
+
+export interface StorefrontBrand {
+  _id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  productCount?: number;
+}

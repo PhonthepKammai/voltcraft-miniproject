@@ -65,6 +65,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "promotion",
     label: "โปรโมชั่น",
     items: [
+      { label: "Banner", href: "/promotion/banner", icon: Zap, roles: ["admin", "sales"], badge: "HOT" },
       { label: "แฟลชเซลล์", href: "/promotion/flash-sales", icon: Zap, roles: ["admin", "sales"], badge: "HOT" },
       { label: "คูปอง", href: "/promotion/coupons", icon: TicketPercent, roles: ["admin", "sales"] },
     ],
