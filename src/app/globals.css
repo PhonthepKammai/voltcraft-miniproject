@@ -97,6 +97,36 @@
   }
 }
 
+@media print {
+  @page {
+    size: A4 portrait; /* หรือ auto */
+    margin: 0; /* ล้าง header/footer อัตโนมัติของเบราว์เซอร์ (URL, วันที่, จำนวนหน้า) */
+  }
+
+  body {
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-receipt,
+  #printable-receipt * {
+    visibility: visible;
+  }
+
+  #printable-receipt {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    padding: 16mm; /* กำหนดระยะขอบกระดาษจริงตรงนี้แทน */
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
 body {
   /* background: var(--background);
   color: var(--foreground); */

@@ -12,6 +12,7 @@ export { Review } from "./catalog/Review";
 export { Coupon } from "./promotion/Coupon";
 export { CouponRedemption } from "./promotion/CouponRedemption";
 export { UserCoupon } from "./promotion/UserCoupon";
+export { FlashSale } from "./promotion/FlashSale";
 
 // sales
 export { Cart } from "./sales/Cart";

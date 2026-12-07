@@ -14,14 +14,6 @@ const ProductSchema = new Schema(
 
     price: { type: Number, required: true, min: 0 },
 
-    sale: {
-      isActive: { type: Boolean, default: false },
-      type: { type: String, enum: ["percent", "fixed"], default: "fixed" },
-      value: { type: Number, default: 0, min: 0 },
-      startsAt: Date,
-      expiresAt: Date,
-    },
-
     images: { type: [String], default: [] },
     attributes: [{ key: String, value: String }],
 

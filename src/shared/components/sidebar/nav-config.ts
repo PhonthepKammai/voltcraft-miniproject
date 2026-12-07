@@ -8,6 +8,7 @@ import {
   Truck,
   User,
   Warehouse,
+  MessageSquare,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -71,24 +72,19 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "sales",
     label: "การขาย",
-    items: [{ label: "คำสั่งซื้อ", href: "/sales/orders", icon: ShoppingCart, roles: ["admin", "sales"] }],
-  },
-  {
-    id: "warehouse",
-    label: "คลังสินค้า",
     items: [
-      { label: "สต็อกสินค้า", href: "/dashboard/inventory", icon: Warehouse, roles: ["admin", "warehouse"] },
-      { label: "การจัดส่ง", href: "/dashboard/shipments", icon: Truck, roles: ["admin", "warehouse"] },
+      { label: "คำสั่งซื้อ", href: "/sales/orders", icon: ShoppingCart, roles: ["admin", "sales"] },
+      { label: "รีวิว", href: "/sales/reviews", icon: MessageSquare, roles: ["admin", "sales"] },
     ],
   },
-  {
-    id: "warehouse",
-    label: "คลังสินค้า",
-    items: [
-      { label: "สต็อกสินค้า", href: "/dashboard/inventory", icon: Warehouse, roles: ["admin", "warehouse"] },
-      { label: "การจัดส่ง", href: "/dashboard/shipments", icon: Truck, roles: ["admin", "warehouse"] },
-    ],
-  },
+  // {
+  //   id: "warehouse",
+  //   label: "คลังสินค้า",
+  //   items: [
+  //     { label: "สต็อกสินค้า", href: "/dashboard/inventory", icon: Warehouse, roles: ["admin", "warehouse"] },
+  //     { label: "การจัดส่ง", href: "/dashboard/shipments", icon: Truck, roles: ["admin", "warehouse"] },
+  //   ],
+  // }
 ];
 
 /** กรองตาม role และตัดกลุ่มที่ไม่เหลือเมนูออก */

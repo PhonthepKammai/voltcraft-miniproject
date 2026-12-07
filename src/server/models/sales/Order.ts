@@ -61,8 +61,6 @@ const OrderSchema = new Schema(
       },
     },
 
-    shippingAddress: { type: AddressSchema, required: true },
-
     // สรุปยอดเงิน
     subtotal: { type: Number, required: true, min: 0 },
     shippingFee: { type: Number, required: true, default: 0, min: 0 },
@@ -89,7 +87,6 @@ const OrderSchema = new Schema(
     },
 
     
-
     // ข้อมูลการจัดส่ง (ยุบจาก Shipment.ts ให้ Admin กรอกได้เลย)
     shipment: {
       step: {
@@ -98,22 +95,17 @@ const OrderSchema = new Schema(
         default: "ordered",
         index: true,
       },
-      deliveryCode: { type: String, trim: true, unique: true, sparse: true },
 
-      driverId: { ...ref("User"), index: true },
-
-      driverName: { type: String, trim: true },
-      driverPhone: { type: String, trim: true },
-      vehiclePlate: { type: String, trim: true },
+      carrier: { type: String, trim: true },        // บริษัทขนส่ง เช่น "Kerry", "Flash Express", "ไปรษณีย์ไทย"
+      trackingNumber: { type: String, trim: true }, // เลขพัสดุจากขนส่ง (index ด้านล่าง)
+      trackingUrl: { type: String, trim: true }, 
       
-      scheduledDate: Date,
-      scheduledSlot: { type: String, trim: true },
       shippedAt: Date,
       deliveredAt: Date,
-      proofImage: { type: String, trim: true },
       recipientName: { type: String, trim: true },
       events: { type: [ShipmentEventSchema], default: [] },
     },
+    shippingAddress: { type: AddressSchema, required: true },
 
     note: { type: String, trim: true, default: "" },
     idempotencyKey: { type: String, trim: true, unique: true, sparse: true },
@@ -124,5 +116,7 @@ const OrderSchema = new Schema(
 OrderSchema.index({ customerId: 1, createdAt: -1 });
 OrderSchema.index({ status: 1, createdAt: -1 });
 OrderSchema.index({ "shipment.scheduledDate": 1, "shipment.step": 1 });
+
+OrderSchema.index({ "shipment.trackingNumber": 1 }, { sparse: true });
 
 export const Order = registerModel("Order", OrderSchema);

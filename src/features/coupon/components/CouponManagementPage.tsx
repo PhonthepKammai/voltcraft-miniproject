@@ -1,21 +1,28 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { Eye, History, Pencil, Power, Ticket } from "lucide-react";
 import { useCoupons } from "@/features/coupon/hooks/useCoupons";
 import { Coupon, CouponFormPayload, CouponType } from "@/features/coupon/types";
 import { CouponFormModal } from "./CouponFormModal";
+import { CouponDetailModal } from "./CouponDetailModal";
 import { CouponStatusBadge } from "./CouponStatusBadge";
-import Link from "next/link";
 
-function formatDiscountSummary(coupon: Coupon): string {
+function formatTicketBadge(coupon: Coupon): { main: string; sub: string } {
   if (coupon.type === "fixed") {
-    return `ลด ฿${coupon.value.toLocaleString()}`;
+    return {
+      main: `฿${coupon.value.toLocaleString()}`,
+      sub: "ส่วนลดเงินสด",
+    };
   }
-  const cap =
-    coupon.maxDiscount !== null
-      ? ` (สูงสุด ฿${coupon.maxDiscount.toLocaleString()})`
-      : "";
-  return `ลด ${coupon.value}%${cap}`;
+  return {
+    main: `${coupon.value}%`,
+    sub:
+      coupon.maxDiscount !== null
+        ? `สูงสุด ฿${coupon.maxDiscount.toLocaleString()}`
+        : "ส่วนลดเปอร์เซ็นต์",
+  };
 }
 
 export function CouponManagementPage() {
@@ -34,17 +41,18 @@ export function CouponManagementPage() {
     toggleCouponActive,
   } = useCoupons();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+  const [detailCoupon, setDetailCoupon] = useState<Coupon | null>(null);
 
   const openCreate = () => {
     setEditingCoupon(null);
-    setIsModalOpen(true);
+    setIsFormOpen(true);
   };
 
   const openEdit = (coupon: Coupon) => {
     setEditingCoupon(coupon);
-    setIsModalOpen(true);
+    setIsFormOpen(true);
   };
 
   const handleModalSubmit = async (payload: CouponFormPayload) => {
@@ -110,32 +118,65 @@ export function CouponManagementPage() {
           </div>
         </div>
 
-        {/* ตารางรายการ Coupon */}
-        <div className="card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-canvas text-xs font-semibold uppercase text-ink-muted">
-                <tr>
-                  <th className="px-5 py-3.5">รหัส & แคมเปญ</th>
-                  <th className="px-5 py-3.5">ส่วนลด & เงื่อนไข</th>
-                  <th className="px-5 py-3.5">โควต้า</th>
-                  <th className="px-5 py-3.5">ช่วงเวลา</th>
-                  <th className="px-5 py-3.5">สถานะ</th>
-                  <th className="px-5 py-3.5 text-right">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {coupons.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-ink-muted">
-                      ไม่พบคูปองที่ตรงกับเงื่อนไขการค้นหา
-                    </td>
-                  </tr>
-                ) : (
-                  coupons.map((coupon) => (
-                    <tr key={coupon._id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-5 py-4">
-                        <div className="flex flex-wrap items-center gap-2">
+        {/* รายการตั๋วคูปอง */}
+        {coupons.length === 0 ? (
+          <div className="card p-12 text-center text-sm text-ink-muted">
+            ไม่พบคูปองที่ตรงกับเงื่อนไขการค้นหา
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {coupons.map((coupon) => {
+              const badge = formatTicketBadge(coupon);
+
+              return (
+                <article
+                  key={coupon._id}
+                  onClick={() => setDetailCoupon(coupon)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setDetailCoupon(coupon);
+                    }
+                  }}
+                  className="group relative flex flex-col sm:flex-row rounded-2xl border border-line bg-surface shadow-sm transition-all hover:border-brand-300 hover:shadow-md cursor-pointer overflow-hidden"
+                >
+                  {/* โซนซ้าย: มูลค่าส่วนลดแบบตั๋ว */}
+                  <div className="relative flex sm:w-36 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-5 text-white text-center">
+                    {/* รอยบากกึ่งกลางตั๋ว (Desktop) */}
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:block absolute -top-2.5 -right-2.5 h-5 w-5 rounded-full bg-canvas border border-line"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:block absolute -bottom-2.5 -right-2.5 h-5 w-5 rounded-full bg-canvas border border-line"
+                    />
+
+                    <Ticket className="size-4 opacity-80 mb-1" />
+                    <div className="text-2xl font-extrabold tracking-tight">
+                      {badge.main}
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-medium text-brand-100">
+                      {badge.sub}
+                    </div>
+                    <div className="mt-2 rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-medium">
+                      ขั้นต่ำ ฿{coupon.minSpend.toLocaleString()}
+                    </div>
+                  </div>
+
+                  {/* เส้นประแบ่งตั๋ว */}
+                  <div
+                    aria-hidden="true"
+                    className="border-t sm:border-t-0 sm:border-l border-dashed border-slate-300"
+                  />
+
+                  {/* โซนขวา: รายละเอียดและปุ่มจัดการ */}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-0.5 font-mono text-xs font-bold text-brand-700">
                             {coupon.code}
                           </span>
@@ -145,107 +186,101 @@ export function CouponManagementPage() {
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 font-semibold text-ink">{coupon.title}</div>
-                        {coupon.description && (
-                          <div className="text-xs text-ink-muted line-clamp-1">
-                            {coupon.description}
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <div className="font-semibold text-brand-700">
-                          {formatDiscountSummary(coupon)}
-                        </div>
-                        <div className="text-xs text-ink-muted">
-                          ขั้นต่ำ: ฿{coupon.minSpend.toLocaleString()} • {coupon.perUserLimit} ครั้ง/บัญชี
-                        </div>
-                        {(coupon.applicableProductIds.length > 0 ||
-                          coupon.applicableCategoryIds.length > 0) && (
-                          <div className="mt-0.5 text-[11px] text-ink-muted">
-                            จำกัดขอบเขต: {coupon.applicableCategoryIds.length} หมวด,{" "}
-                            {coupon.applicableProductIds.length} สินค้า
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-4 text-xs">
-                        <div className="font-medium text-ink">
-                          ใช้แล้ว: {coupon.usedCount.toLocaleString()}
-                          {coupon.usageLimit !== null
-                            ? ` / ${coupon.usageLimit.toLocaleString()}`
-                            : " (ไม่จำกัด)"}
-                        </div>
-                        {coupon.requiresClaim && (
-                          <div className="text-ink-muted">
-                            กดเก็บ: {coupon.claimedCount.toLocaleString()}
-                            {coupon.claimLimit !== null
-                              ? ` / ${coupon.claimLimit.toLocaleString()}`
-                              : ""}
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-4 text-xs text-ink-muted whitespace-nowrap">
-                        <div>
-                          เริ่ม:{" "}
-                          {new Date(coupon.startsAt).toLocaleDateString("th-TH", {
-                            dateStyle: "medium",
-                          })}
-                        </div>
-                        <div>
-                          หมด:{" "}
-                          {new Date(coupon.expiresAt).toLocaleDateString("th-TH", {
-                            dateStyle: "medium",
-                          })}
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-4">
                         <CouponStatusBadge coupon={coupon} />
-                      </td>
+                      </div>
 
-                      <td className="px-5 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                             <Link href={`/promotion/coupon/${encodeURIComponent(coupon.code)}`}
-                          className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-600 hover:text-white transition-colors"
-                        >
-                          ประวัติการใช้
-                        </Link>
-                          <button
-                            type="button"
-                            onClick={() => openEdit(coupon)}
-                            className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink hover:border-brand-300 hover:text-brand-600 transition-colors"
-                          >
-                            แก้ไข
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleCouponActive(coupon)}
-                            className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                              coupon.isActive
-                                ? "border-brand-200 text-brand-600 hover:bg-brand-50"
-                                : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                            }`}
-                          >
-                            {coupon.isActive ? "ปิด" : "เปิด"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                      <h2 className="text-base font-bold text-ink group-hover:text-brand-700 transition-colors">
+                        {coupon.title}
+                      </h2>
+
+                      {coupon.description && (
+                        <p className="text-xs text-ink-muted line-clamp-1">
+                          {coupon.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted pt-1 border-t border-line/70">
+                      <span>
+                        ใช้แล้ว:{" "}
+                        <strong className="text-ink">
+                          {coupon.usedCount.toLocaleString()}
+                        </strong>
+                        {coupon.usageLimit !== null
+                          ? ` / ${coupon.usageLimit.toLocaleString()}`
+                          : " / ไม่จำกัด"}
+                      </span>
+                      <span>
+                        หมดเขต{" "}
+                        {new Date(coupon.expiresAt).toLocaleDateString("th-TH", {
+                          dateStyle: "medium",
+                        })}
+                      </span>
+                    </div>
+
+                    {/* ปุ่มจัดการ (หยุด event bubbling ไม่ให้ซ้อนกับเปิด Detail Modal) */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-wrap items-center justify-end gap-1.5 pt-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setDetailCoupon(coupon)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink hover:border-brand-300 hover:text-brand-600 transition-colors"
+                      >
+                        <Eye className="size-3.5" />
+                        <span>รายละเอียด</span>
+                      </button>
+
+                      <Link
+                        href={`/promotion/coupon/${encodeURIComponent(coupon.code)}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-600 hover:text-white transition-colors"
+                      >
+                        <History className="size-3.5" />
+                        <span>ประวัติ</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => openEdit(coupon)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink hover:border-brand-300 hover:text-brand-600 transition-colors"
+                      >
+                        <Pencil className="size-3.5" />
+                        <span>แก้ไข</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleCouponActive(coupon)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          coupon.isActive
+                            ? "border-brand-200 text-brand-600 hover:bg-brand-50"
+                            : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                        }`}
+                      >
+                        <Power className="size-3.5" />
+                        <span>{coupon.isActive ? "ปิด" : "เปิด"}</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
+        )}
       </div>
 
+      <CouponDetailModal
+        coupon={detailCoupon}
+        onClose={() => setDetailCoupon(null)}
+        onEdit={openEdit}
+      />
+
       <CouponFormModal
-        isOpen={isModalOpen}
+        isOpen={isFormOpen}
         editingCoupon={editingCoupon}
         isSubmitting={isSubmitting}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => setIsFormOpen(false)}
         onSubmit={handleModalSubmit}
       />
     </div>
