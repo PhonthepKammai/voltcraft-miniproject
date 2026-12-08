@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
-import { Brand, BrandFormPayload } from "@/features/brands/types";
+import type { BrandView } from "@/features/brands/contract/types";
+import type { BrandCreateInput } from "../contract/schema";
 
 export function toSlugPreview(input: string): string {
   return input
@@ -11,9 +12,9 @@ export function toSlugPreview(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const INITIAL_MOCK_BRANDS: Brand[] = [
+const INITIAL_MOCK_BRANDS: BrandView[] = [
   {
-    _id: "b1",
+    id: "b1",
     name: "RedLine Pro",
     slug: "redline-pro",
     logo: "",
@@ -23,7 +24,7 @@ const INITIAL_MOCK_BRANDS: Brand[] = [
     isActive: true,
   },
   {
-    _id: "b2",
+    id: "b2",
     name: "SwiftCargo",
     slug: "swiftcargo",
     logo: "",
@@ -33,7 +34,7 @@ const INITIAL_MOCK_BRANDS: Brand[] = [
     isActive: true,
   },
   {
-    _id: "b3",
+    id: "b3",
     name: "ApexGear",
     slug: "apexgear",
     logo: "",
@@ -45,9 +46,11 @@ const INITIAL_MOCK_BRANDS: Brand[] = [
 ];
 
 export function useBrands() {
-  const [brands, setBrands] = useState<Brand[]>(INITIAL_MOCK_BRANDS);
+  const [brands, setBrands] = useState<BrandView[]>(INITIAL_MOCK_BRANDS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "active" | "inactive"
+  >("all");
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -74,7 +77,7 @@ export function useBrands() {
       });
   }, [brands, searchQuery, statusFilter, featuredOnly]);
 
-  const createBrand = useCallback(async (payload: BrandFormPayload) => {
+  const createBrand = useCallback(async (payload: BrandCreateInput) => {
     setIsSubmitting(true);
     try {
       // TODO: แทนที่ด้วย await fetch("/api/brands", { method: "POST", body: JSON.stringify(payload) })
@@ -83,15 +86,19 @@ export function useBrands() {
       const cleanName = payload.name.trim();
       const finalSlug = toSlugPreview(payload.slug?.trim() || cleanName);
 
-      const created: Brand = {
-        _id: `b_${Date.now()}`,
+      const created: BrandView = {
+        id: `b_${Date.now()}`,
         name: cleanName,
         slug: finalSlug,
         logo: payload.logo?.trim() || "",
         description: payload.description?.trim() || "",
-        isFeatured: payload.isFeatured,
-        sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
-        isActive: payload.isActive,
+        isFeatured: payload.isFeatured ?? false,
+        sortOrder:
+          typeof payload.sortOrder === "number" &&
+          Number.isFinite(payload.sortOrder)
+            ? payload.sortOrder
+            : 0,
+        isActive: payload.isActive ?? true,
       };
 
       setBrands((prev) => [created, ...prev]);
@@ -100,49 +107,57 @@ export function useBrands() {
     }
   }, []);
 
-  const updateBrand = useCallback(async (id: string, payload: BrandFormPayload) => {
-    setIsSubmitting(true);
-    try {
-      // TODO: แทนที่ด้วย await fetch(`/api/brands/${id}`, { method: "PATCH", body: JSON.stringify(payload) })
-      await new Promise((r) => setTimeout(r, 350));
+  const updateBrand = useCallback(
+    async (id: string, payload: BrandCreateInput) => {
+      setIsSubmitting(true);
+      try {
+        // TODO: แทนที่ด้วย await fetch(`/api/brands/${id}`, { method: "PATCH", body: JSON.stringify(payload) })
+        await new Promise((r) => setTimeout(r, 350));
 
-      const cleanName = payload.name.trim();
-      const finalSlug = toSlugPreview(payload.slug?.trim() || cleanName);
+        const cleanName = payload.name.trim();
+        const finalSlug = toSlugPreview(payload.slug?.trim() || cleanName);
 
-      setBrands((prev) =>
-        prev.map((b) =>
-          b._id === id
-            ? {
-                ...b,
-                name: cleanName,
-                slug: finalSlug,
-                logo: payload.logo?.trim() || "",
-                description: payload.description?.trim() || "",
-                isFeatured: payload.isFeatured,
-                sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
-                isActive: payload.isActive,
-              }
-            : b
-        )
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+        setBrands((prev) =>
+          prev.map((b) =>
+            b.id === id
+              ? {
+                  ...b,
+                  name: cleanName,
+                  slug: finalSlug,
+                  logo: payload.logo?.trim() || "",
+                  description: payload.description?.trim() || "",
+                  isFeatured: payload.isFeatured ?? b.isFeatured,
+                  sortOrder:
+                    typeof payload.sortOrder === "number" &&
+                    Number.isFinite(payload.sortOrder)
+                      ? payload.sortOrder
+                      : b.sortOrder,
+                  isActive: payload.isActive ?? b.isActive,
+                }
+              : b,
+          ),
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
 
   const toggleField = useCallback(
-    async (brand: Brand, field: "isActive" | "isFeatured") => {
-      await updateBrand(brand._id, {
+    async (brand: BrandView, field: "isActive" | "isFeatured") => {
+      await updateBrand(brand.id, {
         name: brand.name,
         slug: brand.slug,
         logo: brand.logo,
         description: brand.description,
-        isFeatured: field === "isFeatured" ? !brand.isFeatured : brand.isFeatured,
+        isFeatured:
+          field === "isFeatured" ? !brand.isFeatured : brand.isFeatured,
         sortOrder: brand.sortOrder,
         isActive: field === "isActive" ? !brand.isActive : brand.isActive,
       });
     },
-    [updateBrand]
+    [updateBrand],
   );
 
   return {

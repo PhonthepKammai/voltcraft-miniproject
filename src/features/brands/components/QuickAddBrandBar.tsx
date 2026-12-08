@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { BrandFormPayload } from "@/features/brands/types";
 import { toSlugPreview } from "@/features/brands/hooks/useBrands";
+import { BrandCreateInput } from "../contract/schema";
 
 interface Props {
   isSubmitting: boolean;
-  onCreate: (payload: BrandFormPayload) => Promise<void>;
+  onCreate: (payload: BrandCreateInput) => Promise<void>;
 }
 
 export function QuickAddBrandBar({ isSubmitting, onCreate }: Props) {

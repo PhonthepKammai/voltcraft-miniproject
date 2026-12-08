@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Brand, BrandFormPayload } from "@/features/brands/types";
+import { BrandView } from "@/features/brands/contract/types";
 import { toSlugPreview } from "@/features/brands/hooks/useBrands";
+import { BrandCreateInput } from "../contract/schema";
 
 interface Props {
-  brand: Brand | null;
+  brand: BrandView | null;
   isSubmitting: boolean;
   onClose: () => void;
-  onSave: (id: string, payload: BrandFormPayload) => Promise<void>;
+  onSave: (id: string, payload: BrandCreateInput) => Promise<void>;
 }
 
 export function EditBrandModal({ brand, isSubmitting, onClose, onSave }: Props) {
@@ -34,7 +35,7 @@ export function EditBrandModal({ brand, isSubmitting, onClose, onSave }: Props) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSave(brand._id, {
+    await onSave(brand.id, {
       name: name.trim(),
       slug: slug.trim() || toSlugPreview(name),
       logo: logo.trim(),

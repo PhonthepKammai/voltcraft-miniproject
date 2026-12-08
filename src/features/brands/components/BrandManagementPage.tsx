@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useBrands } from "@/features/brands/hooks/useBrands";
-import { Brand } from "@/features/brands/types";
+import { BrandView } from "@/features/brands/contract/types";
 import { QuickAddBrandBar } from "./QuickAddBrandBar";
 import { EditBrandModal } from "./EditBrandModal";
 
@@ -22,7 +22,7 @@ export function BrandManagementPage() {
     toggleField,
   } = useBrands();
 
-  const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
+  const [editingBrand, setEditingBrand] = useState<BrandView | null>(null);
 
   return (
     <div className="min-h-screen bg-canvas p-4 sm:p-8">
@@ -99,7 +99,7 @@ export function BrandManagementPage() {
                   </tr>
                 ) : (
                   brands.map((brand) => (
-                    <tr key={brand._id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={brand.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-5 py-4 font-mono text-xs font-semibold text-ink">
                         #{brand.sortOrder}
                       </td>

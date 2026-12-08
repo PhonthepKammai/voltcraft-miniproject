@@ -3,46 +3,46 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Award, ChevronRight } from "lucide-react";
-import { StorefrontBrand } from "@/features/brands/types";
+import { BrandSummary } from "@/features/brands/contract/types";
 
-export const DEFAULT_STOREFRONT_BRANDS: StorefrontBrand[] = [
+export const DEFAULT_STOREFRONT_BRANDS: BrandSummary[] = [
   {
-    _id: "brand_daikin",
+    id: "brand_daikin",
     name: "Daikin",
     slug: "daikin",
     logo: "",
     productCount: 8,
   },
   {
-    _id: "brand_mitsubishi",
+    id: "brand_mitsubishi",
     name: "Mitsubishi Electric",
     slug: "mitsubishi-electric",
     logo: "",
     productCount: 7,
   },
   {
-    _id: "brand_lg",
+    id: "brand_lg",
     name: "LG",
     slug: "lg",
     logo: "",
     productCount: 6,
   },
   {
-    _id: "brand_samsung",
+    id: "brand_samsung",
     name: "Samsung",
     slug: "samsung",
     logo: "",
     productCount: 5,
   },
   {
-    _id: "brand_sharp",
+    id: "brand_sharp",
     name: "Sharp",
     slug: "sharp",
     logo: "",
     productCount: 4,
   },
   {
-    _id: "brand_philips",
+    id: "brand_philips",
     name: "Philips",
     slug: "philips",
     logo: "",
@@ -50,13 +50,13 @@ export const DEFAULT_STOREFRONT_BRANDS: StorefrontBrand[] = [
   },
 ];
 
-function buildBrandPath(brand: StorefrontBrand, useNameAsSegment = false): string {
+function buildBrandPath(brand: BrandSummary, useNameAsSegment = false): string {
   const segment = useNameAsSegment ? brand.name : brand.slug || brand.name;
   return `/brand/${encodeURIComponent(segment)}`;
 }
 
 interface BrandSectionProps {
-  brands?: StorefrontBrand[];
+  brands?: BrandSummary[];
   allBrandsHref?: string;
   useNameAsSegment?: boolean;
 }
@@ -106,7 +106,8 @@ export function BrandSection({
         {/* ตารางแบรนด์: มือถือ 3 คอลัมน์, จอใหญ่ 6 คอลัมน์ */}
         <div className="grid grid-cols-3 divide-x divide-y divide-line md:grid-cols-6 md:divide-y-0">
           {visibleBrands.map((brand, index) => {
-            const hasValidLogo = Boolean(brand.logo?.trim()) && !brokenLogos[brand._id];
+            const hasValidLogo =
+              Boolean(brand.logo?.trim()) && !brokenLogos[brand.id];
             const initials = brand.name
               .split(/\s+/)
               .slice(0, 2)
@@ -115,7 +116,7 @@ export function BrandSection({
 
             return (
               <Link
-                key={brand._id}
+                key={brand.id}
                 href={buildBrandPath(brand, useNameAsSegment)}
                 style={{ animationDelay: `${index * 45}ms` }}
                 className="group flex flex-col items-center justify-center bg-surface px-2.5 py-4 text-center transition-colors hover:bg-brand-50/40 sm:px-3 sm:py-5 animate-card-in"
@@ -127,7 +128,10 @@ export function BrandSection({
                       src={brand.logo}
                       alt={brand.name}
                       onError={() =>
-                        setBrokenLogos((prev) => ({ ...prev, [brand._id]: true }))
+                        setBrokenLogos((prev) => ({
+                          ...prev,
+                          [brand.id]: true,
+                        }))
                       }
                       className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
                     />

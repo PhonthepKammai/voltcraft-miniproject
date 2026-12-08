@@ -4,7 +4,7 @@
 export { User } from "./user/User";
 
 // catalog
-export { Brand } from "./catalog/Brand";
+export { Brand, type BrandRow } from "./catalog/Brand";
 export { Category } from "./catalog/Category";
 export { Product } from "./catalog/Product";
 export { Review } from "./catalog/Review";

@@ -1,7 +1,22 @@
 // models/catalog/Brand.ts
+import type { Types } from "mongoose";
 import { Schema } from "mongoose";
 import { applyAutoSlug, opts, registerModel, toSlug } from "../helpers";
 import { applyCleanRedDefaultMedia } from "../media";
+
+export type BrandRow = {
+  _id: Types.ObjectId | string;
+  id?: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  description?: string;
+  isFeatured: boolean;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
 
 const BrandSchema = new Schema(
   {
