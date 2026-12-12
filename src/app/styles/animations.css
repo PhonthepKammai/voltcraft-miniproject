@@ -17,8 +17,14 @@
   --animate-page-num: page-num 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 
   @keyframes page-num {
-    from { opacity: 0; transform: translateY(6px) scale(0.8); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* ---------- dialog animations ---------- */
@@ -157,27 +163,80 @@
   }
 
   /* ---------- modal animations ---------- */
-  --animate-modal-sheet-in: modal-sheet-in 0.4s cubic-bezier(0.32, 0.72, 0, 1) backwards;
-  --animate-modal-sheet-out: modal-sheet-out 0.25s cubic-bezier(0.4, 0, 1, 1) forwards;
-  --animate-modal-pop-in: modal-pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-modal-sheet-in: modal-sheet-in 0.4s cubic-bezier(0.32, 0.72, 0, 1)
+    backwards;
+  --animate-modal-sheet-out: modal-sheet-out 0.25s cubic-bezier(0.4, 0, 1, 1)
+    forwards;
+  --animate-modal-pop-in: modal-pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1)
+    backwards;
   --animate-modal-pop-out: modal-pop-out 0.2s ease-in forwards;
 
   @keyframes modal-sheet-in {
-    from { transform: translateY(100%); }
-    to   { transform: translateY(0); }
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
   }
   @keyframes modal-sheet-out {
-    from { transform: translateY(0); }
-    to   { transform: translateY(100%); }
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(100%);
+    }
   }
   @keyframes modal-pop-in {
-    from { opacity: 0; transform: translateY(16px) scale(0.94); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes modal-pop-out {
-    from { opacity: 1; transform: none; }
-    to   { opacity: 0; transform: translateY(8px) scale(0.96); }
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
   }
+
+  /* ---------- brand marquee (BrandSection) ----------
+     ความเร็วจริงถูกกำหนดผ่าน style={{ animationDuration }} ใน BrandSection
+     ค่า 60s ตรงนี้เป็นค่า fallback เท่านั้น */
+  --animate-brand-marquee: brand-marquee-scroll 60s linear infinite;
+
+  @keyframes brand-marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* ---------- row highlight (ตาราง Featured) ----------
+   keyframes ไม่ได้ผูกกับ --animate-* ใน @theme จึงประกาศไว้ระดับบนสุด
+   เพื่อไม่ให้ถูกตัดทิ้งตอน build */
+@keyframes row-moved-highlight {
+  0% {
+    background-color: var(--color-brand-100, #ffe4e6);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@utility animate-row-moved {
+  animation: row-moved-highlight 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- route progress bar ---------- */
@@ -207,27 +266,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* --------- page animations ---------- */
+  /* ทุกตัวต้องคั่นด้วย comma — ของเดิมขาด comma ทำให้ selector สองตัวสุดท้ายกลายเป็น descendant selector */
   [class*="animate-page"],
-  /* --------- Pagination animations ---------- */
-   [class*="animate-page-num"],
-  /* --------- dialog animations ---------- */
   [class*="animate-dialog"],
   [class*="animate-overlay"],
   [class*="animate-icon"],
-
-  /* --------- toast animations ---------- */
-  [class*="animate-toast-in"],
-  [class*="animate-toast-out"],
-  [class*="animate-toast-icon"],
-
-  /* --------- sidebar dashboard animations ---------- */
+  [class*="animate-toast"],
   [class*="animate-nav"],
-  [class*="animate-float"] 
-
-  [class*="animate-modal"]
-  {
+  [class*="animate-float"],
+  [class*="animate-modal"],
+  [class*="animate-row"] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  /* marquee ต้องหยุดจริง ไม่ใช่แค่ทำให้เร็วแล้ววนครั้งเดียว */
+  [class*="animate-brand-marquee"] {
+    animation: none !important;
   }
 }

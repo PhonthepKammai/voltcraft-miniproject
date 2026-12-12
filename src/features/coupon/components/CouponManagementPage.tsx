@@ -143,7 +143,7 @@ export function CouponManagementPage() {
                   className="group relative flex flex-col sm:flex-row rounded-2xl border border-line bg-surface shadow-sm transition-all hover:border-brand-300 hover:shadow-md cursor-pointer overflow-hidden"
                 >
                   {/* โซนซ้าย: มูลค่าส่วนลดแบบตั๋ว */}
-                  <div className="relative flex sm:w-36 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-5 text-white text-center">
+                  <div className="relative flex sm:w-36 shrink-0 flex-col items-center justify-center bg-linear-to-br from-brand-600 to-brand-700 px-4 py-5 text-white text-center">
                     {/* รอยบากกึ่งกลางตั๋ว (Desktop) */}
                     <span
                       aria-hidden="true"
