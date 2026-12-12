@@ -2,14 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { useBrands } from "@/features/brands/hooks/useBrands";
+import { useBrands } from "@/features/brand/hooks/useBrands";
 import type {
   BrandSummary,
   BrandView,
-} from "@/features/brands/contract/types";
+} from "@/features/brand/contract/types";
 import { useToast } from "@/shared/ui/ToastProvider";
-// ปรับ path ให้ตรงกับที่วางไฟล์ BrandSection ในโปรเจกต์
-import { BrandSection } from "@/features/brands/components/BrandSection";
+import { BrandSection } from "@/features/brand/components/BrandSection";
 import { BrandFormModal } from "./BrandFormModal";
 import { BrandTables } from "./BrandTables";
 
@@ -33,7 +32,7 @@ function toBrandSummary(brand: BrandView): BrandSummary {
  * จัดสรร sortOrder ใหม่ให้รายการตามลำดับใหม่ โดย "ใช้ช่อง sortOrder เดิมของกลุ่มนี้"
  * - ไม่ไปชนกับ sortOrder ของแบรนด์ทั่วไป
  * - ใช้ได้แม้ตารางถูกกรอง (เห็นแค่บางส่วน) เพราะสลับกันเองในช่องที่ตัวเองครอบครอง
- * ถ้า sortOrder ซ้ำกัน (เช่นเป็น 0 หมด) จะ fallback เป็นลำดับ 0..n-1
+ * - ถ้า sortOrder ซ้ำกัน (เช่นเป็น 0 หมด) จะ fallback เป็นลำดับ 0..n-1
  */
 function assignSortOrders(nextList: BrandView[]) {
   const slots = nextList.map((b) => b.sortOrder ?? 0).sort((a, b) => a - b);
@@ -57,17 +56,18 @@ export function BrandManagementPage() {
     setStatusFilter,
     featuredOnly,
     setFeaturedOnly,
+    isLoading,
+    error,
     isSubmitting,
     updateBrand,
     toggleField,
+    refreshBrands,
   } = brandsHook;
 
   const reorderBrands = (
     brandsHook as typeof brandsHook & { reorderBrands?: ReorderFn }
   ).reorderBrands;
 
-  // แยก "brand ที่กำลังแก้" ออกจาก "โมดัลเปิดอยู่ไหม"
-  // เพื่อให้ชื่อใน title ไม่หายระหว่างแอนิเมชันปิดโมดัล
   const [editingBrand, setEditingBrand] = useState<BrandView | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -146,6 +146,7 @@ export function BrandManagementPage() {
           sortOrder,
         });
       }
+      toast.success("อัปเดตลำดับ Featured แล้ว");
     } catch (e) {
       setOptimisticFeaturedIds(null);
       toast.error(e instanceof Error ? e.message : "จัดลำดับแบรนด์ไม่สำเร็จ");
@@ -162,8 +163,7 @@ export function BrandManagementPage() {
   return (
     <div className="min-h-screen bg-canvas p-4 sm:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* หัวข้อหน้า + ปุ่มเพิ่ม Brand
-            (useCreateBrand ใน BrandFormModal จัดการสร้างเองอยู่แล้ว จึงไม่ต้องส่ง createBrand เป็น onDone) */}
+        {/* หัวข้อหน้า + ปุ่มเพิ่ม Brand */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-ink">จัดการแบรนด์ (Brands)</h1>
@@ -176,6 +176,22 @@ export function BrandManagementPage() {
 
           <BrandFormModal />
         </div>
+
+        {/* แจ้งเตือนกรณีโหลดข้อมูลจาก API ไม่สำเร็จ */}
+        {error && (
+          <div className="card flex items-center justify-between gap-3 border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <span>เกิดข้อผิดพลาดในการโหลดข้อมูล: {error}</span>
+            {refreshBrands && (
+              <button
+                type="button"
+                onClick={() => refreshBrands()}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              >
+                ลองใหม่
+              </button>
+            )}
+          </div>
+        )}
 
         {/* พรีวิวหน้าร้าน: ใช้ BrandSection ตัวจริง (โหมด preview = ไม่ลิงก์ไปไหน) */}
         <div className="space-y-2">
@@ -200,7 +216,11 @@ export function BrandManagementPage() {
             </span>
           </div>
 
-          {previewBrands.length === 0 ? (
+          {isLoading ? (
+            <div className="card px-5 py-8 text-center text-xs text-ink-muted">
+              กำลังโหลดตัวอย่างแบรนด์...
+            </div>
+          ) : previewBrands.length === 0 ? (
             <div className="card px-5 py-8 text-center text-xs text-ink-muted">
               ยังไม่มีแบรนด์สำหรับแสดงตัวอย่าง
             </div>
@@ -250,15 +270,21 @@ export function BrandManagementPage() {
         </div>
 
         {/* ตารางรายการ Brand */}
-        <BrandTables
-          featuredBrands={orderedFeaturedBrands}
-          otherBrands={otherBrands}
-          featuredOnly={featuredOnly}
-          isReordering={isReordering}
-          onReorderFeatured={handleReorderFeatured}
-          onToggleField={toggleField}
-          onEditBrand={openEdit}
-        />
+        {isLoading ? (
+          <div className="card px-5 py-10 text-center text-sm text-ink-muted">
+            กำลังโหลดรายการแบรนด์จากระบบ...
+          </div>
+        ) : (
+          <BrandTables
+            featuredBrands={orderedFeaturedBrands}
+            otherBrands={otherBrands}
+            featuredOnly={featuredOnly}
+            isReordering={isReordering}
+            onReorderFeatured={handleReorderFeatured}
+            onToggleField={toggleField}
+            onEditBrand={openEdit}
+          />
+        )}
       </div>
 
       {/* BrandFormModal ตัวเดียวกันในโหมดแก้ไข */}

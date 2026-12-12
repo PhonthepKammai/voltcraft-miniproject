@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BrandManagementPage } from "@/features/brands/components/BrandManagementPage";
+import { BrandManagementPage } from "@/features/brand/components/BrandManagementPage";
 
 export const metadata: Metadata = { title: "จัดการแบรนด์" };
 

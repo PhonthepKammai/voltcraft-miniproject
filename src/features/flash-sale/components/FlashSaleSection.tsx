@@ -48,7 +48,7 @@ export const DEFAULT_FLASH_SALE_CAMPAIGN: StorefrontFlashSaleCampaign = {
       sku: "VC-FR-2D",
       name: "ตู้เย็น 2 ประตู No-Frost 9.2 คิว",
       slug: "no-frost-fridge-92q",
-      image: "",
+      image: "https://voltcraft-final.vercel.app/products/vc-rf-23.png",
       originalPrice: 11500,
       type: "fixed",
       value: 2000,

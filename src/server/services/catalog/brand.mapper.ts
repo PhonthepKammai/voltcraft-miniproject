@@ -1,4 +1,4 @@
-import { BrandView } from "@/features/brands/contract/types";
+import { BrandView } from "@/features/brand/contract/types";
 import { BrandRow } from "@/server/models";
 
 // server/services/mappers/brand.mapper.ts

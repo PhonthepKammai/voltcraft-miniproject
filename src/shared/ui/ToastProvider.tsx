@@ -72,29 +72,28 @@ type ToastItem = {
   duration: number;
   action?: ToastAction;
   leaving: boolean;
-  /** เพิ่มทุกครั้งที่ update เพื่อรีสตาร์ท progress bar */
   version: number;
 };
 
 /* ----------------------------- config ----------------------------- */
 
-const EXIT_MS = 250;
+const EXIT_MS = 220;
 
 const DEFAULT_DURATION: Record<ToastType, number> = {
-  success: 4000,
+  success: 3500,
   info: 4000,
-  warning: 5000,
-  error: 6000,
+  warning: 4500,
+  error: 5500,
   loading: Infinity,
 };
 
 const POSITIONS: Record<ToastPosition, { cls: string; x: string; y: string; top: boolean }> = {
-  "top-right":     { cls: "top-4 right-4",                         x: "24px",  y: "0px",   top: true },
-  "top-left":      { cls: "top-4 left-4",                          x: "-24px", y: "0px",   top: true },
-  "top-center":    { cls: "top-4 left-1/2 -translate-x-1/2",       x: "0px",   y: "-16px", top: true },
-  "bottom-right":  { cls: "bottom-4 right-4",                      x: "24px",  y: "0px",   top: false },
-  "bottom-left":   { cls: "bottom-4 left-4",                       x: "-24px", y: "0px",   top: false },
-  "bottom-center": { cls: "bottom-4 left-1/2 -translate-x-1/2",    x: "0px",   y: "16px",  top: false },
+  "top-right":     { cls: "top-4 right-4",                         x: "20px",  y: "0px",   top: true },
+  "top-left":      { cls: "top-4 left-4",                          x: "-20px", y: "0px",   top: true },
+  "top-center":    { cls: "top-4 left-1/2 -translate-x-1/2",       x: "0px",   y: "-12px", top: true },
+  "bottom-right":  { cls: "bottom-4 right-4",                      x: "20px",  y: "0px",   top: false },
+  "bottom-left":   { cls: "bottom-4 left-4",                       x: "-20px", y: "0px",   top: false },
+  "bottom-center": { cls: "bottom-4 left-1/2 -translate-x-1/2",    x: "0px",   y: "12px",  top: false },
 };
 
 const VARIANTS: Record<
@@ -103,50 +102,38 @@ const VARIANTS: Record<
     icon: typeof Info;
     card: string;
     iconWrap: string;
-    barTrack: string;
-    bar: string;
     action: string;
   }
 > = {
   success: {
     icon: CircleCheck,
-    card: "border-emerald-300/90 bg-gradient-to-br from-white via-white to-emerald-50/60 shadow-xl shadow-emerald-950/10 ring-1 ring-emerald-500/15",
-    iconWrap: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500/20",
-    barTrack: "bg-emerald-100/80",
-    bar: "bg-emerald-600",
-    action: "text-emerald-700 hover:text-emerald-800 focus-visible:ring-emerald-500",
+    card: "border-slate-200 border-l-4 border-l-emerald-600 bg-white shadow-sm",
+    iconWrap: "bg-emerald-50 text-emerald-600",
+    action: "text-blue-600 hover:text-blue-700 focus-visible:ring-blue-500",
   },
   error: {
     icon: CircleX,
-    card: "border-rose-300/90 bg-gradient-to-br from-white via-white to-rose-50/60 shadow-xl shadow-rose-950/10 ring-1 ring-rose-500/15",
-    iconWrap: "bg-rose-100 text-rose-700 ring-1 ring-rose-500/20",
-    barTrack: "bg-rose-100/80",
-    bar: "bg-rose-600",
-    action: "text-rose-700 hover:text-rose-800 focus-visible:ring-rose-500",
+    card: "border-slate-200 border-l-4 border-l-rose-600 bg-white shadow-sm",
+    iconWrap: "bg-rose-50 text-rose-600",
+    action: "text-rose-600 hover:text-rose-700 focus-visible:ring-rose-500",
   },
   warning: {
     icon: TriangleAlert,
-    card: "border-amber-300/90 bg-gradient-to-br from-white via-white to-amber-50/70 shadow-xl shadow-amber-950/10 ring-1 ring-amber-500/20",
-    iconWrap: "bg-amber-100 text-amber-700 ring-1 ring-amber-500/20",
-    barTrack: "bg-amber-100/80",
-    bar: "bg-amber-500",
+    card: "border-slate-200 border-l-4 border-l-amber-500 bg-white shadow-sm",
+    iconWrap: "bg-amber-50 text-amber-600",
     action: "text-amber-700 hover:text-amber-800 focus-visible:ring-amber-500",
   },
   info: {
     icon: Info,
-    card: "border-sky-300/90 bg-gradient-to-br from-white via-white to-sky-50/60 shadow-xl shadow-sky-950/10 ring-1 ring-sky-500/15",
-    iconWrap: "bg-sky-100 text-sky-700 ring-1 ring-sky-500/20",
-    barTrack: "bg-sky-100/80",
-    bar: "bg-sky-600",
-    action: "text-sky-700 hover:text-sky-800 focus-visible:ring-sky-500",
+    card: "border-slate-200 border-l-4 border-l-blue-600 bg-white shadow-sm",
+    iconWrap: "bg-blue-50 text-blue-600",
+    action: "text-blue-600 hover:text-blue-700 focus-visible:ring-blue-500",
   },
   loading: {
     icon: LoaderCircle,
-    card: "border-slate-300 bg-gradient-to-br from-white via-white to-slate-100/70 shadow-xl shadow-slate-900/12 ring-1 ring-slate-900/10",
-    iconWrap: "bg-slate-200/80 text-slate-700 ring-1 ring-slate-900/10",
-    barTrack: "bg-slate-200/80",
-    bar: "bg-slate-500",
-    action: "text-slate-700 hover:text-slate-900 focus-visible:ring-slate-500",
+    card: "border-slate-200 border-l-4 border-l-slate-400 bg-white shadow-sm",
+    iconWrap: "bg-slate-100 text-slate-600",
+    action: "text-blue-600 hover:text-blue-700 focus-visible:ring-blue-500",
   },
 };
 
@@ -162,8 +149,8 @@ function resolveMsg<A>(value: ReactNode | ((arg: A) => ReactNode), arg: A): Reac
 
 export function ToastProvider({
   children,
-  position = "top-center",
-  limit = 5,
+  position = "top-right",
+  limit = 4,
 }: {
   children: ReactNode;
   position?: ToastPosition;
@@ -173,10 +160,8 @@ export function ToastProvider({
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const counter = useRef(0);
 
-  // true เฉพาะฝั่ง client (กัน document ไม่มีตอน SSR โดยไม่ต้อง setState ใน effect)
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
-  // api อ้างอิงคงที่ → component ที่เรียก useToast() ไม่ re-render ตอน toast เปลี่ยน
   const api = useMemo<ToastApi>(() => {
     function dismiss(id?: string) {
       const match = (t: ToastItem) => id === undefined || t.id === id;
@@ -301,24 +286,29 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id?: st
 
   return (
     <div
-      className="grid transition-[grid-template-rows] duration-[250ms] ease-out motion-reduce:transition-none"
+      className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
       style={{ gridTemplateRows: leaving ? "0fr" : "1fr" }}
     >
-      <div className="min-h-0 overflow-hidden px-2 py-1.5">
+      <div className="min-h-0 overflow-hidden px-1.5 py-1">
         <div
           role={type === "error" ? "alert" : "status"}
-          className={`group/toast pointer-events-auto relative overflow-hidden rounded-xl border ${v.card} ${
+          className={`group/toast pointer-events-auto relative rounded-lg border ${v.card} ${
             leaving ? "animate-toast-out" : "animate-toast-in"
           }`}
         >
-          <div className="flex items-start gap-3 p-4 pb-5">
-            <div className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${v.iconWrap}`}>
-              <Icon key={type} className={`size-5 ${type === "loading" ? "animate-spin" : "animate-toast-icon"}`} />
+          <div className="flex items-start gap-2.5 px-3.5 py-3">
+            <div className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md ${v.iconWrap}`}>
+              <Icon
+                key={type}
+                className={`size-4 ${type === "loading" ? "animate-spin" : "animate-toast-icon"}`}
+              />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900">{title}</p>
-              {description && <div className="mt-0.5 text-sm leading-relaxed text-slate-600">{description}</div>}
+              <p className="text-sm font-medium text-slate-900">{title}</p>
+              {description && (
+                <div className="mt-0.5 text-xs leading-relaxed text-slate-500">{description}</div>
+              )}
               {action && (
                 <button
                   type="button"
@@ -326,7 +316,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id?: st
                     action.onClick();
                     onDismiss(id);
                   }}
-                  className={`mt-2 rounded-md text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 ${v.action}`}
+                  className={`mt-1.5 rounded text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 ${v.action}`}
                 >
                   {action.label}
                 </button>
@@ -337,21 +327,19 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id?: st
               type="button"
               aria-label="ปิดการแจ้งเตือน"
               onClick={() => onDismiss(id)}
-              className="-mr-1 -mt-1 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              className="-mr-1 -mt-0.5 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
             >
-              <X className="size-4" />
+              <X className="size-3.5" />
             </button>
           </div>
 
           {Number.isFinite(duration) && (
-            <div className={`absolute inset-x-0 bottom-0 h-1 ${v.barTrack}`}>
-              <div
-                key={version}
-                onAnimationEnd={() => onDismiss(id)}
-                className={`h-full origin-left animate-toast-progress group-hover/toast:[animation-play-state:paused] group-focus-within/toast:[animation-play-state:paused] ${v.bar}`}
-                style={{ animationDuration: `${duration}ms` }}
-              />
-            </div>
+            <span
+              key={version}
+              onAnimationEnd={() => onDismiss(id)}
+              className="sr-only animate-toast-progress"
+              style={{ animationDuration: `${duration}ms` }}
+            />
           )}
         </div>
       </div>

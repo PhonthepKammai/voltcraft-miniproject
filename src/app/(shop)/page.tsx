@@ -1,6 +1,6 @@
 import { HeroBannerSection } from "@/features/banner/components/HeroBannerSection";
 import { HeroBanner } from "@/features/banner/types";
-import { BrandSection } from "@/features/brands/components/BrandSection";
+import { BrandSection } from "@/features/brand/components/BrandSection";
 import { CategorySection } from "@/features/category/components/CategorySection";
 import { CouponSection } from "@/features/coupon/components/CouponSection";
 import { FlashSaleSection } from "@/features/flash-sale/components/FlashSaleSection";

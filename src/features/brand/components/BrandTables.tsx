@@ -2,7 +2,7 @@
 
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
-import type { BrandView } from "@/features/brands/contract/types";
+import type { BrandView } from "@/features/brand/contract/types";
 
 interface BrandTablesProps {
   featuredBrands: BrandView[];

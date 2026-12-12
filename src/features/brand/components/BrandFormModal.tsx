@@ -7,9 +7,9 @@ import { Pencil, Plus, Tag } from "lucide-react";
 import {
   brandCreateSchema,
   type BrandCreateInput,
-} from "@/features/brands/contract/schema";
-import type { BrandView } from "@/features/brands/contract/types";
-import { useCreateBrand } from "@/features/brands/api/brands.queries";
+} from "@/features/brand/contract/schema";
+import type { BrandView } from "@/features/brand/contract/types";
+import { useCreateBrand } from "@/features/brand/api/brands.queries";
 import { ApiError } from "@/shared/lib/api";
 import { blankToUndefined } from "@/shared/lib/form";
 import { Field } from "@/shared/ui/Field";

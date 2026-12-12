@@ -1,5 +1,5 @@
 // app/api/brands/route.ts
-import { brandListQuerySchema } from "@/features/brands/contract/schema";
+import { brandListQuerySchema } from "@/features/brand/contract/schema";
 import { handle, ok, parse } from "@/server/http";
 import * as brandService from "@/server/services/catalog/brand.service";
 

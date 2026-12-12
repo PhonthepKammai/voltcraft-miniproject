@@ -3,52 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Award, ChevronRight } from "lucide-react";
-import type { BrandSummary } from "@/features/brands/contract/types";
-
-export const DEFAULT_STOREFRONT_BRANDS: BrandSummary[] = [
-  {
-    id: "brand_daikin",
-    name: "Daikin",
-    slug: "daikin",
-    logo: "",
-    productCount: 8,
-  },
-  {
-    id: "brand_mitsubishi",
-    name: "Mitsubishi Electric",
-    slug: "mitsubishi-electric",
-    logo: "",
-    productCount: 7,
-  },
-  {
-    id: "brand_lg",
-    name: "LG",
-    slug: "lg",
-    logo: "",
-    productCount: 6,
-  },
-  {
-    id: "brand_samsung",
-    name: "Samsung",
-    slug: "samsung",
-    logo: "",
-    productCount: 5,
-  },
-  {
-    id: "brand_sharp",
-    name: "Sharp",
-    slug: "sharp",
-    logo: "",
-    productCount: 4,
-  },
-  {
-    id: "brand_philips",
-    name: "Philips",
-    slug: "philips",
-    logo: "",
-    productCount: 5,
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import type { BrandSummary } from "@/features/brand/contract/types";
 
 /** ขนาดการ์ด (w-40) + ช่องไฟ (gap-3) หน่วย px — ใช้คำนวณจำนวนรอบที่ต้องซ้ำ */
 const CARD_WIDTH = 160;
@@ -57,6 +13,38 @@ const CARD_GAP = 12;
 const MIN_FILL_WIDTH = 2560;
 /** ความเร็วเลื่อนเริ่มต้น (px ต่อวินาที) */
 const DEFAULT_SPEED = 40;
+
+type BrandsApiResponse = BrandSummary[] | { data: BrandSummary[] };
+
+async function fetchStorefrontBrands(maxItems: number): Promise<BrandSummary[]> {
+  // ดึงแบรนด์ Featured ที่เปิดใช้งานก่อน
+  const featuredRes = await fetch("/api/brands?featured=true", {
+    method: "GET",
+  });
+
+  if (!featuredRes.ok) {
+    throw new Error(`โหลดข้อมูลแบรนด์ไม่สำเร็จ (${featuredRes.status})`);
+  }
+
+  const featuredJson: BrandsApiResponse = await featuredRes.json();
+  const featuredList = Array.isArray(featuredJson)
+    ? featuredJson
+    : featuredJson.data;
+
+  if (featuredList.length > 0) {
+    return featuredList.slice(0, maxItems);
+  }
+
+  // ถ้ายังไม่มีแบรนด์ Featured เลย ให้ดึงแบรนด์ที่เปิดใช้งานทั้งหมดแทน
+  const allRes = await fetch("/api/brands", { method: "GET" });
+  if (!allRes.ok) {
+    throw new Error(`โหลดข้อมูลแบรนด์ไม่สำเร็จ (${allRes.status})`);
+  }
+
+  const allJson: BrandsApiResponse = await allRes.json();
+  const allList = Array.isArray(allJson) ? allJson : allJson.data;
+  return allList.slice(0, maxItems);
+}
 
 function buildBrandPath(brand: BrandSummary, useNameAsSegment = false): string {
   const segment = useNameAsSegment ? brand.name : brand.slug || brand.name;
@@ -73,6 +61,7 @@ function getInitials(name: string): string {
 }
 
 interface BrandSectionProps {
+  /** ถ้าส่งเข้ามา (เช่น จากหน้า Admin Preview หรือ Server Component) จะใช้ค่านี้ทันที */
   brands?: BrandSummary[];
   allBrandsHref?: string;
   useNameAsSegment?: boolean;
@@ -87,7 +76,7 @@ interface BrandSectionProps {
 }
 
 export function BrandSection({
-  brands = DEFAULT_STOREFRONT_BRANDS,
+  brands,
   allBrandsHref = "/brands",
   useNameAsSegment = false,
   maxItems = 12,
@@ -97,16 +86,23 @@ export function BrandSection({
 }: BrandSectionProps) {
   const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
 
+  // ดึงจาก /api/brands เฉพาะกรณีที่ไม่ได้ส่ง prop `brands` เข้ามา
+  const shouldFetch = brands === undefined;
+
+  const { data: fetchedBrands = [], isLoading } = useQuery({
+    queryKey: ["public", "brands", "section", maxItems],
+    queryFn: () => fetchStorefrontBrands(maxItems),
+    enabled: shouldFetch,
+    staleTime: 60 * 1000,
+  });
+
+  const resolvedBrands = brands ?? fetchedBrands;
+
   const visibleBrands = useMemo(
-    () => brands.slice(0, maxItems),
-    [brands, maxItems],
+    () => resolvedBrands.slice(0, maxItems),
+    [resolvedBrands, maxItems],
   );
 
-  /**
-   * Marquee วนลูปเนียนต้องมี "กลุ่ม" ที่เหมือนกัน 2 ชุดต่อกัน แล้วเลื่อนไป -50%
-   * แต่ถ้า 1 กลุ่มแคบกว่าความกว้างหน้าจอ จะเห็นช่องว่าง
-   * จึงซ้ำรายการภายในกลุ่มให้กว้างพอ (repeat) ก่อน แล้วค่อยทำเป็น 2 กลุ่ม
-   */
   const { loopItems, duration } = useMemo(() => {
     const count = visibleBrands.length;
     if (count === 0) return { loopItems: [], duration: 0 };
@@ -128,6 +124,27 @@ export function BrandSection({
       duration: Math.max(12, groupWidth / Math.max(speed, 1)),
     };
   }, [visibleBrands, speed]);
+
+  if (shouldFetch && isLoading) {
+    return (
+      <section aria-label="แบรนด์ชั้นนำ" className={containerClassName}>
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5 sm:py-3.5">
+            <div className="h-5 w-28 animate-pulse rounded bg-line/60" />
+            <div className="h-4 w-16 animate-pulse rounded bg-line/60" />
+          </div>
+          <div className="flex gap-3 overflow-hidden px-4 py-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-24 w-40 shrink-0 animate-pulse rounded-xl border border-line bg-white"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (visibleBrands.length === 0) {
     return null;
@@ -208,12 +225,7 @@ export function BrandSection({
           )}
         </div>
 
-        {/*
-          Marquee
-          - หยุดเมื่อ hover / โฟกัสด้วยคีย์บอร์ด
-          - ขอบซ้าย-ขวาจางหาย
-          - ถ้าผู้ใช้ตั้ง reduced-motion: ไม่เลื่อน และเลื่อนด้วยมือแทน (ซ่อนชุดที่ซ้ำ)
-        */}
+        {/* Marquee */}
         <div
           className="group/marquee relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]"
         >

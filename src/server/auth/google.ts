@@ -108,6 +108,7 @@ export async function exchangeCodeForProfile(opts: {
     }),
     signal: AbortSignal.timeout(8000),
   });
+  
   if (!response.ok) throw new Error(`token exchange failed (${response.status})`);
   const tokens = (await response.json()) as { id_token?: string };
   if (!tokens.id_token) throw new Error("no id_token");
